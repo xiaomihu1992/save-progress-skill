@@ -1,7 +1,6 @@
 ---
 name: save-progress
-description: Create or refresh CONTINUE.md before ending, switching, compacting, or handing off a long coding-agent session. Inspect the real repository and Git state, preserve manual notes, record verified progress, unfinished work, blockers, next actions, tests, decisions, and failed approaches. Use with Codex or Claude Code. Do not use for ordinary summaries or status questions.
-disable-model-invocation: true
+description: Create or refresh a verified CONTINUE.md checkpoint before ending, switching, compacting, or handing off a long Codex or Claude Code session; preserve manual notes and record real repository state, verification, blockers, decisions, and next actions. Do not use for ordinary summaries or status questions. 長い Codex / Claude Code セッションの終了・切り替え・圧縮・引き継ぎ前に、手動メモを保持し、実際のリポジトリ状態、検証結果、課題、判断、次の作業を記録した検証済み CONTINUE.md を作成または更新する。通常の要約や進捗質問には使用しない。
 ---
 
 # Save Progress
@@ -24,9 +23,11 @@ Arguments may add emphasis, for example: record migration risks, preserve a part
 - Distinguish verified facts, reasonable inferences, and unknowns.
 - Never claim that code, tests, commits, pushes, deployments, or fixes succeeded unless evidence confirms it.
 - Do not commit, push, stash, reset, clean, checkout, delete, install dependencies, or rewrite unrelated files.
-- Modify only `CONTINUE.md`, unless the user explicitly asks for other changes.
+- Persistently modify only `CONTINUE.md`, unless the user explicitly asks for other changes. A temporary candidate file may be used and must be removed after rendering.
 - Do not expose secrets. Record environment variable names only, never values.
 - Preserve the existing manual-notes block exactly when refreshing an existing `CONTINUE.md`.
+- Refuse to overwrite a symlinked or out-of-root `CONTINUE.md`.
+- If preserved manual notes contain a suspected secret, stop without changing the file and ask the user to remove or redact it manually. Never silently alter manual notes.
 - Use the language of the user's latest instruction. If unclear, use the primary language of the repository documentation; otherwise use English.
 - Prefer concrete file paths, symbols, commands, error messages, and acceptance criteria over vague prose.
 
@@ -40,7 +41,7 @@ Arguments may add emphasis, for example: record migration risks, preserve a part
    - `AGENTS.md` and `AGENTS.override.md` for Codex;
    - `CLAUDE.md`, `CLAUDE.local.md`, and applicable `.claude/rules/*.md` files for Claude Code;
    - repository README, contribution guidance, task plans, and architecture notes.
-6. Read an existing `CONTINUE.md` before replacing it.
+6. Read an existing `CONTINUE.md` before replacing it. If it is a symbolic link, stop and report the unsafe target.
 
 ## 2. Inspect real state
 
@@ -84,18 +85,18 @@ Before writing:
 
 ## 4. Preserve manual notes
 
-If `CONTINUE.md` already exists, preserve all text between these markers exactly:
+If `CONTINUE.md` already exists, preserve all bytes between these markers exactly:
 
 ```markdown
 <!-- continue:manual-notes:start -->
 <!-- continue:manual-notes:end -->
 ```
 
-If the markers do not exist, create an empty manual-notes block using the bundled template.
+If the markers do not exist, create an empty manual-notes block using the bundled template. Use the bundled renderer in step 6 to perform the preservation deterministically; do not copy the block by hand.
 
-## 5. Write CONTINUE.md
+## 5. Draft the checkpoint
 
-Use the bundled `assets/CONTINUE.template.md` as the structural template. Keep every `<!-- continue:... -->` marker because the validator uses them.
+Use the bundled `assets/CONTINUE.template.md` as the structural template. Keep every `<!-- continue:... -->` marker because the validator uses them. Draft the new checkpoint in an operating-system temporary file outside the repository; the renderer will merge it into `CONTINUE.md` atomically.
 
 Fill every section with current evidence. Use `None`, `Unknown`, or `Not run` when that is the truthful state; do not invent filler.
 
@@ -187,19 +188,28 @@ End with a copy-ready prompt that tells the next coding-agent session to:
 5. Start with the first next action.
 6. Update `CONTINUE.md` when material state changes.
 
-## 6. Validate the checkpoint
+## 6. Render and validate the checkpoint
 
-After writing, read `CONTINUE.md` again and verify it against the workspace.
+Resolve the directory containing this `SKILL.md` as `SKILL_ROOT`. For a Codex plugin, use `${PLUGIN_ROOT}/skills/save-progress`; for a Claude Code plugin, use `${CLAUDE_PLUGIN_ROOT}/skills/save-progress`. For a standalone installation, use the selected skill directory.
 
-Run the bundled validator by resolving it relative to this `SKILL.md` file:
+Render the temporary candidate into the repository root. The renderer rejects symlinks and out-of-root targets, preserves existing manual notes exactly, validates content without echoing secrets, and writes atomically:
 
 ```bash
-python3 scripts/validate_continue.py /absolute/path/to/CONTINUE.md
+python3 "$SKILL_ROOT/scripts/render_continue.py" \
+  /absolute/path/to/temporary-candidate.md \
+  /absolute/path/to/project-root/CONTINUE.md \
+  --project-root /absolute/path/to/project-root
 ```
 
-If the current working directory is not the skill directory, first locate the installed skill directory and invoke its `scripts/validate_continue.py` using an absolute path. For a Claude Code plugin installation, `${CLAUDE_PLUGIN_ROOT}/skills/save-progress/scripts/validate_continue.py` may be used when that environment variable is available.
+Delete the temporary candidate, then validate the written file independently and read it again against the workspace:
 
-Fix validation errors before finishing. Treat secret warnings as requiring human review even when they are false positives.
+```bash
+python3 "$SKILL_ROOT/scripts/validate_continue.py" \
+  /absolute/path/to/project-root/CONTINUE.md \
+  --project-root /absolute/path/to/project-root
+```
+
+Fix validation errors before finishing. Secret findings are errors and never include the matched value. If the error comes from preserved manual notes, stop without changing them and request manual redaction.
 
 ## 7. Report completion
 

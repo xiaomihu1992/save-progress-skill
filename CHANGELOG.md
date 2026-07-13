@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 - 2026-07-13
+
+- Added strict content validation so the unfilled template no longer passes.
+- Stopped all secret values from appearing in validator output and expanded vendor-prefixed secret detection.
+- Added a deterministic, atomic renderer that preserves manual notes exactly.
+- Rejected symlinked and out-of-root `CONTINUE.md` targets.
+- Added English and Japanese public descriptions and translated READMEs.
+- Added standard-library unit tests and GitHub Actions CI.
+- Documented `PLUGIN_ROOT` and `CLAUDE_PLUGIN_ROOT` script resolution.
+
 ## 1.1.0 - 2026-07-13
 
 - Added native Claude Code standalone Skill support through `~/.claude/skills/` and `.claude/skills/`.

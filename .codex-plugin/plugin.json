@@ -1,7 +1,7 @@
 {
   "name": "save-progress",
-  "version": "1.1.0",
-  "description": "Create a verified CONTINUE.md project snapshot before ending a long Codex or Claude Code session.",
+  "version": "1.2.0",
+  "description": "Create a verified CONTINUE.md handoff checkpoint for Codex or Claude Code. Codex / Claude Code 向けの検証済み CONTINUE.md 引き継ぎチェックポイントを作成します。",
   "author": {
     "name": "Mihu xiao"
   },
@@ -17,8 +17,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Save Progress",
-    "shortDescription": "Create a verified CONTINUE.md snapshot",
-    "longDescription": "Inspect the repository, Git state, unfinished work, verification results, decisions, and failed approaches, then create a reliable CONTINUE.md that a fresh Codex or Claude Code session can use immediately.",
+    "shortDescription": "Verified handoff / 検証済み引き継ぎ",
+    "longDescription": "Inspect repository state, preserve manual notes, validate content without exposing secrets, and create a reliable CONTINUE.md for a fresh Codex or Claude Code session. リポジトリ状態と手動メモを安全に検証し、新しいセッション向けの信頼できる CONTINUE.md を作成します。",
     "developerName": "Mihu xiao",
     "category": "Productivity",
     "capabilities": [

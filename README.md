@@ -1,6 +1,12 @@
 # Save Progress Skill
 
+[简体中文](README.md) | [English](README.en.md) | [日本語](README.ja.md)
+
 一个同时支持 **OpenAI Codex** 和 **Claude Code** 的会话续接 Skill。
+
+**English:** Create a verified `CONTINUE.md` handoff checkpoint while preserving manual notes and protecting secrets.
+
+**日本語:** 手動メモを保持し、機密情報を保護しながら、検証済みの `CONTINUE.md` 引き継ぎチェックポイントを作成します。
 
 结束长会话前运行：
 
@@ -70,10 +76,15 @@ CONTINUE.md
 │   ├── SKILL.md
 │   ├── agents/openai.yaml
 │   ├── assets/CONTINUE.template.md
-│   └── scripts/validate_continue.py
+│   └── scripts/
+│       ├── render_continue.py
+│       └── validate_continue.py
 ├── examples/
 │   ├── AGENTS.md.snippet
 │   └── CLAUDE.md.snippet
+├── tests/
+├── README.en.md
+├── README.ja.md
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
@@ -252,24 +263,48 @@ Claude Code 读取 CLAUDE.md、CLAUDE.local.md 和 .claude/rules/*.md。
 生成 `CONTINUE.md` 会修改项目文件，不应该因为一句普通的“总结一下”就自动触发：
 
 - Codex 通过 `agents/openai.yaml` 的 `allow_implicit_invocation: false` 禁止隐式调用；
-- Claude Code 通过 `SKILL.md` 的 `disable-model-invocation: true` 禁止模型自动调用。
+- Claude Code 用户应显式运行 `/save-progress` 或 `/save-progress:save-progress`；Skill description 同时明确排除普通总结和状态问题。
 
-## 校验器
+## 安全渲染与校验
 
-Skill 写完文件后会运行：
+Skill 先在系统临时目录起草候选文件，再使用确定性渲染器保留原有人工备注并原子写入：
 
 ```bash
-python3 /absolute/path/to/skills/save-progress/scripts/validate_continue.py /absolute/path/to/CONTINUE.md
+python3 /absolute/path/to/skills/save-progress/scripts/render_continue.py \
+  /absolute/path/to/temporary-candidate.md \
+  /absolute/path/to/project-root/CONTINUE.md \
+  --project-root /absolute/path/to/project-root
 ```
 
-校验器会检查：
+随后独立校验最终文件：
+
+```bash
+python3 /absolute/path/to/skills/save-progress/scripts/validate_continue.py \
+  /absolute/path/to/project-root/CONTINUE.md \
+  --project-root /absolute/path/to/project-root
+```
+
+渲染器和校验器会检查：
 
 - 必需结构标记是否齐全且顺序正确；
-- 人工备注区块是否完整；
+- 必需章节、元数据、第一步行动和验证信息是否真正填写；
+- 人工备注是否逐字保持；
+- 目标是否为项目根目录中的普通 `CONTINUE.md` 文件，而不是符号链接；
 - 是否存在明显占位符；
-- 是否疑似包含 Token、私钥、Bearer Header、密码或带凭据 URL。
+- 是否疑似包含 Token、私钥、Bearer Header、密码或带凭据 URL；
+- 密钥检测结果只报告类型和行号，不回显任何命中内容。
 
-它只能发现常见风险，不能替代人工安全检查。
+如果原有人工备注包含疑似密钥，渲染器会拒绝覆盖并保持原文件不变，等待用户手工脱敏。自动检测仍不能替代人工安全检查。
+
+Codex Plugin 使用 `${PLUGIN_ROOT}/skills/save-progress`；Claude Code Plugin 使用 `${CLAUDE_PLUGIN_ROOT}/skills/save-progress` 定位脚本。
+
+## 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖空模板拒绝、合法快照、密钥漏报和回显、中文/日文内容、人工备注保持、无效候选文件、符号链接、目录越界及多平台版本同步。GitHub Actions 会在 push 和 pull request 时运行同一套测试。
 
 ## 设计原则
 
@@ -284,7 +319,7 @@ python3 /absolute/path/to/skills/save-progress/scripts/validate_continue.py /abs
 
 ## 发布维护
 
-每次发布新版本时，请同步更新 Codex 和 Claude Code manifest 的版本号，并重新生成发布包与 SHA-256 校验文件。
+当前版本为 `1.2.0`。每次发布新版本时，请同步更新 Codex 和 Claude Code manifest 的版本号，运行完整测试，并重新生成发布包与 SHA-256 校验文件。
 
 ## License
 

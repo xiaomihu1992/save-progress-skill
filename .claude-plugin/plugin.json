@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "save-progress",
   "displayName": "Save Progress",
-  "version": "1.1.0",
-  "description": "Create a verified CONTINUE.md project snapshot before ending a long Claude Code session.",
+  "version": "1.2.0",
+  "description": "Create a verified CONTINUE.md handoff checkpoint for Claude Code. Claude Code 向けの検証済み CONTINUE.md 引き継ぎチェックポイントを作成します。",
   "author": {
     "name": "Mihu xiao"
   },
