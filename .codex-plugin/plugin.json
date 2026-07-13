@@ -1,0 +1,32 @@
+{
+  "name": "save-progress",
+  "version": "1.1.0",
+  "description": "Create a verified CONTINUE.md project snapshot before ending a long Codex or Claude Code session.",
+  "author": {
+    "name": "Mihu xiao"
+  },
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "claude-code",
+    "session-continuity",
+    "project-state",
+    "handoff",
+    "checkpoint"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Save Progress",
+    "shortDescription": "Create a verified CONTINUE.md snapshot",
+    "longDescription": "Inspect the repository, Git state, unfinished work, verification results, decisions, and failed approaches, then create a reliable CONTINUE.md that a fresh Codex or Claude Code session can use immediately.",
+    "developerName": "Mihu xiao",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use $save-progress to create or refresh CONTINUE.md before ending this session."
+    ]
+  }
+}

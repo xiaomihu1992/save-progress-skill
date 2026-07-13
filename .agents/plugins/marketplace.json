@@ -1,0 +1,20 @@
+{
+  "name": "save-progress-marketplace",
+  "interface": {
+    "displayName": "Save Progress"
+  },
+  "plugins": [
+    {
+      "name": "save-progress",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

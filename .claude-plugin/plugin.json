@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "save-progress",
+  "displayName": "Save Progress",
+  "version": "1.1.0",
+  "description": "Create a verified CONTINUE.md project snapshot before ending a long Claude Code session.",
+  "author": {
+    "name": "Mihu xiao"
+  },
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "session-continuity",
+    "project-state",
+    "handoff",
+    "checkpoint"
+  ],
+  "skills": "./skills/"
+}

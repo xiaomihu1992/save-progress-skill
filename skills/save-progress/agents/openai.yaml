@@ -1,0 +1,7 @@
+interface:
+  display_name: "Save Progress"
+  short_description: "Create a verified CONTINUE.md snapshot"
+  default_prompt: "Inspect the real project state and create or refresh CONTINUE.md for the next Codex or Claude Code session."
+
+policy:
+  allow_implicit_invocation: false
